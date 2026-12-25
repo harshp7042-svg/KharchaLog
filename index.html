@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" id="meta-theme-color" />
+  <meta name="description" content="KharchaLog — Local-first Expense & Budget Tracker for India" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KharchaLog" />
+  <title>KharchaLog — Expense &amp; Budget Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">₹</span>
+        <div>
+          <h1 class="brand-title">KharchaLog</h1>
+          <span class="brand-subtitle">Local-first Tracker</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="month-switcher" id="month-switcher" aria-label="Select month">
+          <button type="button" class="icon-btn" id="prev-month-btn" aria-label="Previous month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <span class="month-label" id="current-month-label">Dec 2026</span>
+          <button type="button" class="icon-btn" id="next-month-btn" aria-label="Next month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content" id="main-content">
+      <!-- HOME VIEW -->
+      <section class="view active" id="view-home" aria-labelledby="nav-home">
+        <div class="balance-card">
+          <div class="balance-top">
+            <span class="balance-caption">Net Balance</span>
+            <span class="balance-period" id="home-period-badge">This Month</span>
+          </div>
+          <div class="balance-amount" id="home-balance">₹0</div>
+          <div class="summary-pills">
+            <div class="summary-pill income">
+              <span class="pill-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="19" x2="12" y2="5"></line>
+                  <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+              </span>
+              <div class="pill-text">
+                <span class="pill-label">Income</span>
+                <span class="pill-value" id="home-income">₹0</span>
+              </div>
+            </div>
+            <div class="summary-pill expense">
+              <span class="pill-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <polyline points="19 12 12 19 5 12"></polyline>
+                </svg>
+              </span>
+              <div class="pill-text">
+                <span class="pill-label">Expense</span>
+                <span class="pill-value" id="home-expense">₹0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card budget-card" id="budget-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Monthly Budget</h2>
+              <p class="budget-numbers" id="budget-numbers">₹0 of ₹0 spent</p>
+            </div>
+            <div class="budget-header-right">
+              <span class="budget-percent-badge" id="budget-percent">0%</span>
+              <button type="button" class="text-btn" id="quick-edit-budget-btn">Edit</button>
+            </div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progressbar">
+            <div class="progress-fill" id="budget-progress-fill" style="width: 0%"></div>
+          </div>
+          <p class="budget-status-text" id="budget-status-text">Set a monthly budget to track spending.</p>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Recent Activity</h2>
+          <button type="button" class="text-btn" id="see-all-btn">See all</button>
+        </div>
+        <div class="tx-list" id="home-recent-list"></div>
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section class="view" id="view-history" aria-labelledby="nav-history">
+        <div class="search-bar-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="history-search"
+            class="search-input"
+            placeholder="Search by note, category, or mode..."
+            autocomplete="off"
+          />
+          <button type="button" class="icon-btn clear-search-btn hidden" id="clear-search-btn" aria-label="Clear search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="filter-chips-scroll" id="history-filters" role="group" aria-label="Filter transactions">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="history-groups" id="history-list"></div>
+      </section>
+
+      <!-- ANALYTICS VIEW -->
+      <section class="view" id="view-analytics" aria-labelledby="nav-analytics">
+        <div class="card analytics-chart-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Expense Breakdown</h2>
+              <p class="card-subtitle" id="analytics-subtitle">Selected month spending</p>
+            </div>
+            <span class="analytics-total-badge" id="analytics-total-badge">₹0</span>
+          </div>
+
+          <div class="donut-wrapper" id="donut-wrapper">
+            <svg class="donut-svg" id="analytics-donut" viewBox="0 0 200 200" aria-label="Expense category donut chart">
+              <circle class="donut-ring-bg" cx="100" cy="100" r="70"></circle>
+              <g id="donut-segments"></g>
+            </svg>
+            <div class="donut-center">
+              <span class="donut-center-label">Total Spent</span>
+              <span class="donut-center-value" id="donut-center-total">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">By Category</h2>
+          <span class="section-meta" id="analytics-cat-count">0 categories</span>
+        </div>
+        <div class="analytics-list" id="analytics-list"></div>
+      </section>
+
+      <!-- RASHAN / MONTHLY BUDGET LIST VIEW -->
+      <section class="view" id="view-rashan" aria-labelledby="nav-rashan">
+        <div class="card rashan-summary-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Monthly Rashan List</h2>
+              <p class="card-subtitle" id="rashan-subtitle">Atta, oil, soap &amp; household items</p>
+            </div>
+            <span class="budget-percent-badge" id="rashan-progress-badge">0/0</span>
+          </div>
+          <div class="rashan-stats">
+            <div class="rashan-stat">
+              <span class="rashan-stat-label">Planned</span>
+              <span class="rashan-stat-val" id="rashan-total-planned">₹0</span>
+            </div>
+            <div class="rashan-stat">
+              <span class="rashan-stat-label">Bought</span>
+              <span class="rashan-stat-val income" id="rashan-total-bought">₹0</span>
+            </div>
+            <div class="rashan-stat">
+              <span class="rashan-stat-label">Remaining</span>
+              <span class="rashan-stat-val expense" id="rashan-total-left">₹0</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="rashan-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <form class="card rashan-add-form" id="rashan-form">
+          <div class="rashan-form-row">
+            <input
+              type="text"
+              id="rashan-name"
+              class="item-input flex-2"
+              placeholder="Item (e.g. Refine, Atta, Soap)"
+              maxlength="50"
+              required
+            />
+            <div class="qty-unit-wrap flex-1">
+              <input
+                type="number"
+                id="rashan-qty-num"
+                class="qty-num-input"
+                placeholder="Size"
+                min="0"
+                step="any"
+                inputmode="decimal"
+              />
+              <select id="rashan-qty-unit" class="unit-select" aria-label="Unit">
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="L">L</option>
+                <option value="ml">ml</option>
+                <option value="pcs">pcs</option>
+                <option value="pkt">pkt</option>
+                <option value="">—</option>
+              </select>
+            </div>
+          </div>
+          <div class="rashan-form-row">
+            <div class="qty-count-wrap">
+              <span class="item-price-prefix">&times;</span>
+              <input
+                type="number"
+                id="rashan-qty-count"
+                class="item-price-input"
+                placeholder="Pkts"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                aria-label="Number of packets or pieces"
+              />
+            </div>
+            <div class="item-price-wrap flex-1">
+              <span class="item-price-prefix">₹</span>
+              <input
+                type="number"
+                id="rashan-amount"
+                class="item-price-input"
+                placeholder="Est. amount"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary rashan-add-btn">+ Add Item</button>
+          </div>
+        </form>
+
+        <div class="rashan-actions-bar">
+          <button type="button" class="btn btn-secondary btn-sm" id="rashan-copy-prev-btn">Copy Last Month</button>
+          <button type="button" class="btn btn-primary btn-sm hidden" id="rashan-log-expense-btn">Log Bought as Expense</button>
+        </div>
+
+        <div class="rashan-list" id="rashan-list"></div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings" aria-labelledby="nav-settings">
+        <div class="card settings-card">
+          <h2 class="card-title">Appearance</h2>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">Dark Mode</span>
+              <span class="setting-desc">Switch between light and dark theme</span>
+            </div>
+            <label class="toggle-switch" aria-label="Toggle dark mode">
+              <input type="checkbox" id="theme-toggle" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h2 class="card-title">Monthly Budget</h2>
+          <p class="setting-desc">Get alerts when spending crosses 80% and 100%.</p>
+          <form class="budget-form" id="budget-form">
+            <div class="input-with-prefix">
+              <span class="input-prefix">₹</span>
+              <input
+                type="number"
+                id="budget-input"
+                min="0"
+                step="100"
+                placeholder="e.g. 25000"
+                inputmode="numeric"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </form>
+        </div>
+
+        <div class="card settings-card">
+          <h2 class="card-title">Data &amp; Backup</h2>
+          <p class="setting-desc">Your data stays 100% on your device in local storage.</p>
+          <div class="settings-actions">
+            <button type="button" class="btn btn-secondary" id="export-json-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Export JSON Backup</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="import-json-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Import JSON Backup</span>
+            </button>
+            <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+
+            <button type="button" class="btn btn-secondary" id="export-csv-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="16" y2="17"></line>
+              </svg>
+              <span>Export CSV Report</span>
+            </button>
+
+            <button type="button" class="btn btn-danger" id="clear-data-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Clear All Data</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="app-footer-info">
+          <p><strong>KharchaLog</strong> &middot; Local-First PWA</p>
+          <p>All amounts formatted in Indian Rupees (₹)</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button type="button" class="fab" id="fab-add" aria-label="Add transaction">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-item active" id="nav-home" data-view="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-history" data-view="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>History</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-rashan" data-view="rashan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        <span>Rashan</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-analytics" data-view="analytics">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+        </svg>
+        <span>Analytics</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-settings" data-view="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add / Edit Transaction Bottom Sheet Modal -->
+  <div class="modal-backdrop hidden" id="tx-modal" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+    <div class="bottom-sheet" id="tx-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="tx-modal-title">Add Transaction</h2>
+        <button type="button" class="icon-btn" id="close-tx-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="tx-form" class="sheet-form">
+        <input type="hidden" id="tx-id" />
+
+        <!-- Type Segmented Control -->
+        <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+          <button type="button" class="type-btn active" data-type="expense" id="type-expense-btn">Expense</button>
+          <button type="button" class="type-btn" data-type="income" id="type-income-btn">Income</button>
+        </div>
+
+        <!-- Amount Input -->
+        <div class="form-group">
+          <label for="tx-amount" class="form-label">Amount</label>
+          <div class="amount-input-wrap">
+            <span class="amount-currency">₹</span>
+            <input
+              type="number"
+              id="tx-amount"
+              class="amount-input"
+              placeholder="0"
+              min="0.01"
+              step="0.01"
+              inputmode="decimal"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Title / Note -->
+        <div class="form-group">
+          <label for="tx-note" class="form-label">Title / Note</label>
+          <input
+            type="text"
+            id="tx-note"
+            class="text-input"
+            placeholder="e.g. Chai, Metro, Sabzi"
+            maxlength="80"
+          />
+        </div>
+
+        <!-- Date & Time -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="tx-date" class="form-label">Date</label>
+            <input type="date" id="tx-date" class="text-input" required />
+          </div>
+          <div class="form-group flex-1">
+            <label for="tx-time" class="form-label">Time</label>
+            <input type="time" id="tx-time" class="text-input" />
+          </div>
+        </div>
+
+        <!-- Optional Itemized Breakdown -->
+        <div class="items-collapsible">
+          <button type="button" class="items-toggle-btn" id="toggle-items-btn" aria-expanded="false">
+            + Add Item Details (Optional)
+          </button>
+          <div class="items-section hidden" id="tx-items-section">
+            <div class="items-list" id="tx-items-list"></div>
+            <button type="button" class="btn-add-item" id="add-item-row-btn">
+              + Add Another Item
+            </button>
+          </div>
+        </div>
+
+        <!-- Payment Mode -->
+        <div class="form-group">
+          <span class="form-label">Payment Mode</span>
+          <div class="mode-pills" id="tx-mode-pills" role="radiogroup" aria-label="Payment mode">
+            <button type="button" class="mode-pill active" data-mode="UPI">UPI</button>
+            <button type="button" class="mode-pill" data-mode="Cash">Cash</button>
+            <button type="button" class="mode-pill" data-mode="Card">Card</button>
+            <button type="button" class="mode-pill" data-mode="Bank">Bank</button>
+          </div>
+        </div>
+
+        <!-- Category Chips -->
+        <div class="form-group">
+          <span class="form-label">Category</span>
+          <div class="category-grid" id="tx-category-grid" role="radiogroup" aria-label="Category">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Optional Fuel Litres (shown for Travel/Fuel) -->
+        <div class="form-group hidden" id="tx-fuel-group">
+          <label for="tx-fuel-litres" class="form-label">Fuel Quantity (Optional)</label>
+          <div class="qty-unit-wrap fuel-qty-wrap">
+            <input
+              type="number"
+              id="tx-fuel-litres"
+              class="qty-num-input"
+              placeholder="e.g. 5.2"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+            />
+            <span class="unit-badge">Litres (L)</span>
+          </div>
+        </div>
+
+        <div class="sheet-actions">
+          <button type="button" class="btn btn-danger hidden" id="delete-tx-btn">Delete</button>
+          <button type="submit" class="btn btn-primary flex-1" id="save-tx-btn">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Transaction Detail Modal -->
+  <div class="modal-backdrop hidden" id="tx-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="bottom-sheet detail-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div class="detail-header-left">
+          <span class="tx-cat-icon" id="detail-cat-icon"></span>
+          <div>
+            <h2 class="sheet-title" id="detail-title">Transaction</h2>
+            <span class="detail-subtitle" id="detail-subtitle">Category &middot; Mode</span>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="close-detail-modal" aria-label="Close detail view">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="detail-amount-row">
+        <span class="detail-date" id="detail-date">Today</span>
+        <span class="detail-amount" id="detail-amount">₹0</span>
+      </div>
+
+      <div class="detail-items-wrap hidden" id="detail-items-wrap">
+        <div class="detail-items-header">Itemized Breakdown</div>
+        <div class="detail-items-list" id="detail-items-list"></div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-danger" id="detail-delete-btn">Delete</button>
+        <button type="button" class="btn btn-primary flex-1" id="detail-edit-btn">Edit Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div class="modal-backdrop center-modal hidden" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="dialog-card">
+      <h3 class="dialog-title" id="confirm-title">Confirm Action</h3>
+      <p class="dialog-message" id="confirm-message">Are you sure?</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
