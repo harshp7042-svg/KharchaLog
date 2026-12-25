@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.kharchalog.twa",
+        "sha256_cert_fingerprints": ["7A:9D:62:82:C9:ED:1B:CA:00:C0:8A:34:F1:56:F9:ED:27:DC:B9:73:DF:1C:72:30:CC:7E:7A:F3:9B:9D:DD:E4"]
+      }
+    }]
